@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElevaSchool | مدرسة الدعم والتقوية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#8B5CF6;--primary-dark:#7C3AED;--primary-light:#A78BFA;
+  --accent:#F59E0B;--accent-dark:#D97706;--bg:#FAF5FF;--surface:#FFFFFF;
+  --text:#1E1B4B;--text-muted:#6B7280;--border:#E9D5FF;
+  --success:#10B981;--danger:#EF4444;--radius:16px;
+  --shadow:0 4px 20px rgba(139,92,246,.08);
+  --shadow-lg:0 20px 40px rgba(139,92,246,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none}
+.container{max-width:1200px;margin:0 auto;padding:0 1.5rem}
+
+.navbar{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.navbar-inner{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;position:relative}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.4rem;color:var(--primary)}
+.logo-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:grid;place-items:center;font-size:1.2rem;font-weight:900}
+.logo span{color:var(--accent)}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{font-weight:600;color:var(--text-muted);transition:color .2s}
+.nav-links a:hover{color:var(--primary)}
+.nav-cta{display:flex;gap:.75rem;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:12px;font-weight:700;font-size:.95rem;transition:all .2s;cursor:pointer;border:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px)}
+.btn-accent{background:var(--accent);color:var(--text)}
+.btn-accent:hover{background:var(--accent-dark);color:#fff;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.mobile-toggle{display:none;background:transparent;font-size:1.5rem;color:var(--primary)}
+
+.hero{background:linear-gradient(135deg,#7C3AED 0%,#8B5CF6 100%);color:#fff;padding:5rem 0;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(245,158,11,.25) 0%,transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.12) 0%,transparent 40%);pointer-events:none}
+.hero-inner{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:center}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.15);padding:.5rem 1rem;border-radius:100px;font-size:.9rem;font-weight:600;margin-bottom:1.5rem;border:1px solid rgba(255,255,255,.2)}
+.hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:900;line-height:1.2;margin-bottom:1.5rem}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:1.15rem;opacity:.9;margin-bottom:2rem;max-width:500px}
+.hero-buttons{display:flex;gap:1rem;flex-wrap:wrap}
+.hero-visual{display:grid;place-items:center}
+.hero-card{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:2rem;width:100%;max-width:400px}
+.hero-card h3{font-size:1.2rem;margin-bottom:1rem}
+.hero-card ul{list-style:none;display:grid;gap:.75rem}
+.hero-card li{display:flex;align-items:center;gap:.75rem;font-size:.95rem}
+.hero-card .check{width:24px;height:24px;background:var(--accent);color:var(--text);border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:900;flex-shrink:0}
+
+section{padding:5rem 0}
+.section-header{text-align:center;margin-bottom:3rem}
+.section-badge{display:inline-block;background:rgba(139,92,246,.12);color:var(--primary);padding:.4rem 1rem;border-radius:100px;font-size:.85rem;font-weight:700;margin-bottom:1rem}
+.section-header h2{font-size:clamp(1.75rem,3vw,2.5rem);font-weight:900;margin-bottom:1rem}
+.section-header p{color:var(--text-muted);max-width:600px;margin:0 auto;font-size:1.05rem}
+
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.5rem}
+.feature-card{background:var(--surface);border-radius:var(--radius);padding:2rem;border:1px solid var(--border);transition:all .3s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--primary-light)}
+.feature-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:grid;place-items:center;font-size:1.5rem;margin-bottom:1.25rem}
+.feature-card h3{font-size:1.15rem;margin-bottom:.5rem}
+.feature-card p{color:var(--text-muted);font-size:.95rem}
+
+.courses-section{background:var(--surface)}
+.course-filters{display:flex;justify-content:center;gap:.75rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.filter-btn{padding:.6rem 1.5rem;border-radius:100px;background:var(--bg);color:var(--text-muted);font-weight:700;font-size:.9rem;border:1px solid var(--border);transition:all .2s}
+.filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.filter-btn:hover:not(.active){border-color:var(--primary);color:var(--primary)}
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.course-card{background:var(--surface);border-radius:var(--radius);padding:2rem;border:1px solid var(--border);transition:all .3s;display:flex;flex-direction:column}
+.course-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--primary-light)}
+.course-icon{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(167,139,250,.18));color:var(--primary);display:grid;place-items:center;font-size:2rem;margin-bottom:1.25rem}
+.course-level{display:inline-block;background:rgba(245,158,11,.15);color:var(--accent-dark);padding:.25rem .75rem;border-radius:100px;font-size:.75rem;font-weight:700;margin-bottom:.75rem;align-self:flex-start}
+.course-card h3{font-size:1.25rem;margin-bottom:.75rem}
+.course-card p{color:var(--text-muted);font-size:.95rem;margin-bottom:1.25rem;flex-grow:1}
+.course-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem}
+.course-tag{background:var(--bg);color:var(--text-muted);padding:.25rem .75rem;border-radius:100px;font-size:.75rem;font-weight:600}
+.course-footer{display:flex;justify-content:space-between;align-items:center;padding-top:1.25rem;border-top:1px solid var(--border)}
+.course-price{font-weight:800;color:var(--primary);font-size:1.05rem;display:flex;flex-direction:column;line-height:1.3}
+.course-price small{font-weight:500;color:var(--text-muted);font-size:.75rem}
+
+.stats-section{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;text-align:center}
+.stat-number{font-size:3rem;font-weight:900;color:var(--accent);line-height:1}
+.stat-label{font-size:1rem;opacity:.9;margin-top:.5rem}
+
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem}
+.step-card{text-align:center}
+.step-number{width:64px;height:64px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:1.5rem;font-weight:900;margin:0 auto 1.25rem}
+.step-card h3{font-size:1.1rem;margin-bottom:.5rem}
+.step-card p{color:var(--text-muted);font-size:.95rem}
+
+.testimonials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.testimonial-card{background:var(--surface);border-radius:var(--radius);padding:2rem;border:1px solid var(--border)}
+.testimonial-stars{color:var(--accent);font-size:1.2rem;margin-bottom:1rem}
+.testimonial-text{color:var(--text);font-size:1rem;margin-bottom:1.5rem;line-height:1.7}
+.testimonial-author{display:flex;align-items:center;gap:.75rem}
+.testimonial-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.1rem}
+.testimonial-author h4{font-size:.95rem}
+.testimonial-author p{font-size:.8rem;color:var(--text-muted)}
+
+.register-section{background:var(--surface)}
+.register-container{max-width:700px;margin:0 auto;background:var(--bg);border-radius:24px;padding:3rem;border:1px solid var(--border)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.form-group{display:flex;flex-direction:column;gap:.5rem}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-weight:700;font-size:.9rem}
+.form-group label .required{color:var(--danger)}
+.form-group input,.form-group select,.form-group textarea{padding:.85rem 1rem;border:1px solid var(--border);border-radius:12px;font-family:inherit;font-size:.95rem;background:var(--surface);transition:border-color .2s,box-shadow .2s;color:var(--text)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+.form-group textarea{resize:vertical;min-height:90px}
+.form-submit{margin-top:1.5rem}
+.form-submit .btn{width:100%;padding:1rem;font-size:1rem}
+
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--success);color:#fff;padding:1rem 2rem;border-radius:12px;font-weight:700;box-shadow:var(--shadow-lg);transition:transform .4s,opacity .4s;z-index:1000;opacity:0;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.error{background:var(--danger)}
+
+footer{background:var(--text);color:#fff;padding:4rem 0 2rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;margin-bottom:2rem}
+.footer-col h4{font-size:1rem;margin-bottom:1rem;color:var(--accent)}
+.footer-col p,.footer-col a{color:rgba(255,255,255,.7);font-size:.9rem;display:block;margin-bottom:.5rem}
+.footer-col a:hover{color:var(--accent)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding-top:2rem;text-align:center;color:rgba(255,255,255,.6);font-size:.85rem}
+.footer-bottom a{color:var(--accent)}
+
+.whatsapp-btn{position:fixed;bottom:2rem;left:2rem;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;font-size:1.75rem;box-shadow:var(--shadow-lg);z-index:99;transition:transform .2s}
+.whatsapp-btn:hover{transform:scale(1.1)}
+
+@media (max-width:768px){
+  .nav-links{display:none}
+  .nav-links.open{display:flex;position:absolute;top:100%;right:0;left:0;background:#fff;flex-direction:column;padding:1rem;border-bottom:1px solid var(--border);gap:1rem;box-shadow:var(--shadow)}
+  .mobile-toggle{display:block}
+  .nav-cta .btn{display:none}
+  .hero-inner{grid-template-columns:1fr}
+  .hero-visual{display:none}
+  .form-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .register-container{padding:2rem 1.5rem}
+  .whatsapp-btn{bottom:1rem;left:1rem;width:50px;height:50px;font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="#" class="logo"><div class="logo-icon">E</div><div>Eleva<span>School</span></div></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#features">لماذا نحن</a>
+      <a href="#courses">الدورات</a>
+      <a href="#steps">كيف نسجل</a>
+      <a href="#testimonials">آراء الطلاب</a>
+      <a href="#register">التسجيل</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#register" class="btn btn-primary">سجّل الآن</a>
+      <button class="mobile-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <div class="hero-badge">🎓 مدرسة خاصة معتمدة</div>
+      <h1>رافق ابنك نحو <span>النجاح</span> مع ElevaSchool</h1>
+      <p>دورات دعم وتقوية وتحضير للامتحانات الرسمية (BEM و BAC) لكل الأطوار: الابتدائي، المتوسط، والثانوي. تعليم حضوري بأساتذة مختصين.</p>
+      <div class="hero-buttons">
+        <a href="#register" class="btn btn-accent">سجّل الآن</a>
+        <a href="#courses" class="btn btn-outline" style="border-color:#fff;color:#fff">استكشف الدورات</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <h3>✅ لماذا ElevaSchool؟</h3>
+        <ul>
+          <li><span class="check">✓</span> أساتذة مختصون وذوو خبرة</li>
+          <li><span class="check">✓</span> برامج مخصصة لكل طور</li>
+          <li><span class="check">✓</span> متابعة فردية للتلاميذ</li>
+          <li><span class="check">✓</span> تحضير مكثف للامتحانات الرسمية</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">لماذا تختارنا</div>
+      <h2>مزايا تجعلنا الخيار الأول</h2>
+      <p>نؤمن أن كل تلميذ قادر على النجاح، ونوفر له البيئة والدعم المناسبين.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">👨‍🏫</div><h3>أساتذة مختصون</h3><p>فريق من الأساتذة ذوي الخبرة في التعليم، متخصصون في كل طور ومادة.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎯</div><h3>برامج مخصصة</h3><p>دورات مصممة بعناية حسب متطلبات كل طور ومستوى، مع مراجعة شاملة.</p></div>
+      <div class="feature-card"><div class="feature-icon">📈</div><h3>متابعة فردية</h3><p>نراقب تقدم كل تلميذ ونقدم له الدعم المناسب لتحسين مستواه باستمرار.</p></div>
+      <div class="feature-card"><div class="feature-icon">🏆</div><h3>تحضير للامتحانات</h3><p>تحضير مكثف وموضوعات نموذجية لشهادة التعليم المتوسط والبكالوريا.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="courses" class="courses-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">دوراتنا</div>
+      <h2>اختر الدورة المناسبة</h2>
+      <p>دورات حضورية لكل الأطوار: الابتدائي، المتوسط، والثانوي.</p>
+    </div>
+    <div class="course-filters" id="courseFilters">
+      <button class="filter-btn active" data-filter="all">الكل</button>
+      <button class="filter-btn" data-filter="الابتدائي">الابتدائي</button>
+      <button class="filter-btn" data-filter="المتوسط">المتوسط</button>
+      <button class="filter-btn" data-filter="الثانوي">الثانوي</button>
+    </div>
+    <div class="courses-grid" id="coursesGrid"></div>
+  </div>
+</section>
+
+<section class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div><div class="stat-number" data-count="500">0</div><div class="stat-label">طالب مسجّل</div></div>
+      <div><div class="stat-number" data-count="20">0</div><div class="stat-label">دورة متاحة</div></div>
+      <div><div class="stat-number" data-count="15">0</div><div class="stat-label">أستاذ مختص</div></div>
+      <div><div class="stat-number" data-count="3">0</div><div class="stat-label">أطوار تعليمية</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="steps">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">كيف تسجل</div>
+      <h2>ثلاث خطوات فقط</h2>
+      <p>التسجيل سهل وسريع، اتبع الخطوات التالية.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-number">1</div><h3>اختر الدورة</h3><p>تصفح دوراتنا واختر الدورة المناسبة لطورك الدراسي.</p></div>
+      <div class="step-card"><div class="step-number">2</div><h3>املأ النموذج</h3><p>املأ نموذج التسجيل بمعلوماتك الشخصية والمستوى الدراسي.</p></div>
+      <div class="step-card"><div class="step-number">3</div><h3>انتظر التأكيد</h3><p>سنتواصل معك خلال 24 ساعة لتأكيد التسجيل وموعد الحصة الأولى.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials" style="background:var(--bg)">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">آراء الطلاب</div>
+      <h2>ماذا يقول أولياء الأمور والطلاب</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"ابني تحسن كثيراً في الرياضيات بعد دورة الدعم. الأساتذة متميزون والمتابعة ممتازة."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">أ</div><div><h4>أمينة ب.</h4><p>ولية أمر - الابتدائي</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"التحضير للبيم كان ممتازاً، نجحت بفضل الله ثم بفضل أساتذة ElevaSchool. أنصح الجميع."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">ي</div><div><h4>ياسين م.</h4><p>طالب سابق - المتوسط</p></div></div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"دورة تحضير البكالوريا ساعدتني على تحسين معدلي بشكل كبير. شكراً لكم."</p>
+        <div class="testimonial-author"><div class="testimonial-avatar">س</div><div><h4>سارة ل.</h4><p>طالبة - الثانوي</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="register" class="register-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-badge">التسجيل</div>
+      <h2>سجّل الآن في دورة</h2>
+      <p>املأ النموذج وسنتواصل معك لتأكيد التسجيل.</p>
+    </div>
+    <div class="register-container">
+      <form id="registerForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group full"><label for="fullName">الاسم الكامل <span class="required">*</span></label><input type="text" id="fullName" name="fullName" required placeholder="الاسم واللقب"></div>
+          <div class="form-group"><label for="phone">رقم الهاتف <span class="required">*</span></label><input type="tel" id="phone" name="phone" required placeholder="0X XX XX XX XX" pattern="0[5-7][0-9]{8}"></div>
+          <div class="form-group"><label for="email">البريد الإلكتروني</label><input type="email" id="email" name="email" placeholder="example@mail.com"></div>
+          <div class="form-group"><label for="level">الطور الدراسي <span class="required">*</span></label>
+            <select id="level" name="level" required>
+              <option value="">اختر الطور</option>
+              <option value="الابتدائي">الابتدائي</option>
+              <option value="المتوسط">المتوسط</option>
+              <option value="الثانوي">الثانوي</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="grade">السنة الدراسية <span class="required">*</span></label><select id="grade" name="grade" required><option value="">اختر السنة</option></select></div>
+          <div class="form-group full"><label for="course">الدورة المطلوبة <span class="required">*</span></label><select id="course" name="course" required><option value="">اختر الدورة</option></select></div>
+          <div class="form-group full"><label for="notes">ملاحظات إضافية</label><textarea id="notes" name="notes" placeholder="أي معلومات إضافية تريد إخبارنا بها..."></textarea></div>
+        </div>
+        <div class="form-submit"><button type="submit" class="btn btn-primary">إرسال طلب التسجيل</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="logo" style="color:#fff;margin-bottom:1rem"><div class="logo-icon">E</div><div>Eleva<span>School</span></div></div>
+        <p>مدرسة خاصة متخصصة في الدورات التعليمية الحضورية لكل الأطوار: الابتدائي، المتوسط، والثانوي.</p>
+      </div>
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <a href="#features">لماذا نحن</a>
+        <a href="#courses">الدورات</a>
+        <a href="#steps">كيف نسجل</a>
+        <a href="#register">التسجيل</a>
+      </div>
+      <div class="footer-col">
+        <h4>الدورات</h4>
+        <a href="#courses">دورة دعم</a>
+        <a href="#courses">دورة تثبيت الحروف</a>
+        <a href="#courses">دورة تقوية</a>
+        <a href="#courses">تحضير BEM</a>
+        <a href="#courses">تحضير BAC</a>
+      </div>
+      <div class="footer-col">
+        <h4>تواصل معنا</h4>
+        <p>📞 0X XX XX XX XX</p>
+        <p>✉️ contact@elevaschool.dz</p>
+        <p>📍 الجزائر</p>
+        <a href="/admin" style="margin-top:.5rem;color:var(--accent)">🔐 لوحة التحكم</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><p>© 2025 ElevaSchool. جميع الحقوق محفوظة.</p></div>
+  </div>
+</footer>
+
+<a href="https://wa.me/213XXXXXXXXX" class="whatsapp-btn" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
+<div class="toast" id="toast"></div>
+
+<script>
+let COURSES = [];
+const GRADES = {
+  'الابتدائي':['السنة الأولى','السنة الثانية','السنة الثالثة','السنة الرابعة','السنة الخامسة'],
+  'المتوسط':['السنة الأولى','السنة الثانية','السنة الثالثة','السنة الرابعة'],
+  'الثانوي':['السنة الأولى','السنة الثانية','السنة الثالثة']
+};
+const coursesGrid = document.getElementById('coursesGrid');
+const courseFilters = document.getElementById('courseFilters');
+const courseSelect = document.getElementById('course');
+
+function priceLabel(c){
+  if(c.price && c.price > 0) return `${Number(c.price).toLocaleString('fr-DZ')} <small>دج / شهر</small>`;
+  return `تجريبي <small>يُحدد من لوحة التحكم</small>`;
+}
+function renderCourses(filter='all'){
+  if(!COURSES.length){
+    coursesGrid.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text-muted)">جاري تحميل الدورات...</div>';
+    return;
+  }
+  const filtered = filter==='all' ? COURSES : COURSES.filter(c=>c.level===filter||c.level==='الكل');
+  coursesGrid.innerHTML = filtered.map(c=>`
+    <div class="course-card">
+      <div class="course-icon">${c.icon||'📚'}</div>
+      <div class="course-level">${c.level==='الكل'?'كل الأطوار':c.level}</div>
+      <h3>${c.title}</h3>
+      <p>${c.description||''}</p>
+      <div class="course-tags">${(c.tags||[]).map(t=>`<span class="course-tag">${t}</span>`).join('')}</div>
+      <div class="course-footer">
+        <div class="course-price">${priceLabel(c)}</div>
+        <button class="btn btn-primary" onclick="selectCourse(${c.id})">سجّل</button>
+      </div>
+    </div>`).join('');
+}
+courseFilters.addEventListener('click', e=>{
+  const btn = e.target.closest('.filter-btn');
+  if(!btn) return;
+  courseFilters.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCourses(btn.dataset.filter);
+});
+function selectCourse(courseId){
+  const course = COURSES.find(c=>c.id===courseId);
+  if(!course) return;
+  for(const opt of courseSelect.options){
+    if(opt.value===course.title){ courseSelect.value=course.title; break; }
+  }
+  document.getElementById('register').scrollIntoView({behavior:'smooth'});
+}
+function populateCourseSelect(){
+  courseSelect.innerHTML = '<option value="">اختر الدورة</option>';
+  COURSES.forEach(c=>{
+    const opt=document.createElement('option');
+    opt.value=c.title;
+    opt.textContent=`${c.title} (${c.level==='الكل'?'كل الأطوار':c.level})`;
+    courseSelect.appendChild(opt);
+  });
+}
+async function loadCourses(){
+  try{
+    const res = await fetch('/api/courses');
+    if(res.ok){
+      COURSES = await res.json();
+      renderCourses(); populateCourseSelect(); return;
+    }
+  }catch{}
+  COURSES = [
+    {id:1,title:'دورة دعم',level:'الابتدائي',icon:'📚',description:'دعم دراسي شامل لتلاميذ الابتدائي.',price:0,tags:['رياضيات','عربية']},
+    {id:2,title:'دورة تثبيت الحروف',level:'الابتدائي',icon:'✏️',description:'لتثبيت الحروف والقراءة.',price:0,tags:['قراءة','كتابة']},
+    {id:3,title:'دورة تقوية',level:'الكل',icon:'💪',description:'تقوية شاملة في المواد الأساسية.',price:0,tags:['رياضيات','فيزياء']},
+    {id:4,title:'دورة تحضير للبيم',level:'المتوسط',icon:'🎯',description:'تحضير مكثف لشهادة التعليم المتوسط.',price:0,tags:['BEM']},
+    {id:5,title:'دورة تحضير للباك',level:'الثانوي',icon:'🏆',description:'تحضير متكامل لشهادة البكالوريا.',price:0,tags:['BAC']}
+  ];
+  renderCourses(); populateCourseSelect();
+}
+loadCourses();
+
+const levelSelect = document.getElementById('level');
+const gradeSelect = document.getElementById('grade');
+levelSelect.addEventListener('change', ()=>{
+  const level = levelSelect.value;
+  gradeSelect.innerHTML = '<option value="">اختر السنة</option>';
+  if(GRADES[level]){
+    GRADES[level].forEach(g=>{
+      const opt=document.createElement('option');
+      opt.value=g; opt.textContent=g;
+      gradeSelect.appendChild(opt);
+    });
+  }
+});
+
+const form = document.getElementById('registerForm');
+form.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const data = {
+    fullName: document.getElementById('fullName').value.trim(),
+    phone: document.getElementById('phone').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    level: document.getElementById('level').value,
+    grade: document.getElementById('grade').value,
+    course: document.getElementById('course').value,
+    notes: document.getElementById('notes').value.trim()
+  };
+  if(!data.fullName || !data.phone || !data.level || !data.grade || !data.course){
+    showToast('الرجاء ملء جميع الحقول المطلوبة','error'); return;
+  }
+  if(!/^0[5-7][0-9]{8}$/.test(data.phone)){
+    showToast('رقم الهاتف غير صحيح','error'); return;
+  }
+  try{
+    const res = await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(res.ok){
+      showToast('تم تسجيل طلبك بنجاح! سنتواصل معك قريباً.');
+      form.reset(); gradeSelect.innerHTML='<option value="">اختر السنة</option>';
+      return;
+    }
+  }catch{}
+  const regs = JSON.parse(localStorage.getItem('registrations')||'[]');
+  regs.push({...data,id:Date.now(),date:new Date().toISOString()});
+  localStorage.setItem('registrations',JSON.stringify(regs));
+  showToast('تم تسجيل طلبك بنجاح!');
+  form.reset(); gradeSelect.innerHTML='<option value="">اختر السنة</option>';
+});
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast'+(type==='error'?' error':'');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+const statNumbers=document.querySelectorAll('.stat-number');
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const el=en.target, target=parseInt(el.dataset.count);
+      let cur=0;
+      const step=Math.max(1,Math.floor(target/40));
+      const int=setInterval(()=>{
+        cur+=step;
+        if(cur>=target){cur=target;clearInterval(int);}
+        el.textContent=cur+(target>=100?'+':'');
+      },40);
+      obs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+statNumbers.forEach(el=>obs.observe(el));
+
+document.querySelectorAll('.nav-links a').forEach(l=>{
+  l.addEventListener('click',()=>document.getElementById('navLinks').classList.remove('open'));
+});
+</script>
+</body>
+</html>

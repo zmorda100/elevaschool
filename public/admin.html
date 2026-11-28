@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم | ElevaSchool</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#8B5CF6;--primary-dark:#7C3AED;--primary-light:#A78BFA;--accent:#F59E0B;--bg:#FAF5FF;--surface:#FFF;--text:#1E1B4B;--muted:#6B7280;--border:#E9D5FF;--success:#10B981;--danger:#EF4444;--info:#3B82F6;--radius:12px;--shadow:0 4px 20px rgba(139,92,246,.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+button,input,select,textarea{font-family:inherit;font-size:.95rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.65rem 1.2rem;border-radius:10px;font-weight:700;font-size:.9rem;transition:all .2s;cursor:pointer;border:none}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#DC2626}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#059669}
+.btn-info{background:var(--info);color:#fff}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem}
+
+/* Login */
+.login-view{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--primary-dark));padding:1.5rem}
+.login-card{background:var(--surface);border-radius:20px;padding:2.5rem;width:100%;max-width:400px;box-shadow:var(--shadow)}
+.login-card h1{font-size:1.75rem;color:var(--primary);text-align:center;margin-bottom:.25rem}
+.login-card .sub{text-align:center;color:var(--muted);margin-bottom:2rem;font-size:.9rem}
+.login-card input{width:100%;padding:.9rem 1rem;border:1px solid var(--border);border-radius:10px;margin-bottom:1rem;transition:border-color .2s}
+.login-card input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+.login-card button{width:100%;padding:.9rem;background:var(--primary);color:#fff;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;border:none}
+.login-card button:hover{background:var(--primary-dark)}
+.error{color:var(--danger);font-size:.85rem;text-align:center;margin-top:.75rem;min-height:1.2em}
+
+/* Layout */
+.app-view{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--text);color:#fff;display:flex;flex-direction:column;padding:1.5rem 0;position:fixed;top:0;bottom:0;right:0;z-index:10;overflow-y:auto}
+.brand{padding:0 1.5rem 1.5rem;font-weight:800;font-size:1.2rem;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem}
+.brand-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:grid;place-items:center;font-weight:900;flex-shrink:0}
+.sidebar nav{display:flex;flex-direction:column;gap:.25rem;padding:0 .75rem;flex:1}
+.sidebar nav a{padding:.7rem 1rem;border-radius:10px;color:rgba(255,255,255,.75);font-weight:600;font-size:.9rem;transition:all .2s;cursor:pointer;display:flex;align-items:center;gap:.6rem}
+.sidebar nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar nav a.active{background:var(--primary);color:#fff}
+.user-block{padding:.75rem 1rem;border-top:1px solid rgba(255,255,255,.1);margin-top:1rem;font-size:.8rem;color:rgba(255,255,255,.7)}
+.user-block strong{color:#fff;display:block;margin-bottom:.2rem}
+.user-block .role-badge{display:inline-block;background:var(--accent);color:var(--text);padding:.15rem .5rem;border-radius:100px;font-size:.7rem;font-weight:700;margin-top:.3rem}
+.logout-btn{margin:.75rem;padding:.7rem 1rem;border-radius:10px;background:rgba(239,68,68,.15);color:#FCA5A5;font-weight:700;font-size:.9rem;cursor:pointer;border:none;transition:all .2s}
+.logout-btn:hover{background:rgba(239,68,68,.25)}
+
+.main{flex:1;margin-right:240px;padding:2rem;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+.topbar h2{font-size:1.5rem;font-weight:900}
+.topbar .user{font-size:.9rem;color:var(--muted);background:var(--surface);padding:.5rem 1rem;border-radius:100px;border:1px solid var(--border)}
+
+/* Cards */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--surface);border-radius:var(--radius);padding:1.5rem;border:1px solid var(--border);box-shadow:var(--shadow)}
+.stat-card .label{color:var(--muted);font-size:.85rem;font-weight:600;margin-bottom:.5rem}
+.stat-card .value{font-size:1.75rem;font-weight:900;color:var(--primary)}
+.stat-card .value.green{color:var(--success)}
+.stat-card .value.orange{color:var(--accent)}
+.stat-card .value.red{color:var(--danger)}
+
+/* Table */
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.5rem}
+.card-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
+.card-header h3{font-size:1.1rem;font-weight:800}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:.75rem 1rem;text-align:right;font-size:.85rem;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:var(--bg);font-weight:700;color:var(--muted);font-size:.78rem;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(139,92,246,.03)}
+.badge{display:inline-block;padding:.2rem .7rem;border-radius:100px;font-size:.72rem;font-weight:700}
+.badge-new{background:rgba(245,158,11,.15);color:#B45309}
+.badge-confirmed{background:rgba(16,185,129,.15);color:#047857}
+.badge-cancelled{background:rgba(239,68,68,.15);color:#B91C1C}
+.badge-admin{background:rgba(139,92,246,.15);color:#6D28D9}
+.badge-employee{background:rgba(59,130,246,.15);color:#1D4ED8}
+.badge-active{background:rgba(16,185,129,.15);color:#047857}
+.badge-inactive{background:rgba(107,114,128,.15);color:#4B5563}
+.actions{display:flex;gap:.4rem;flex-wrap:wrap}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;place-items:center;z-index:100;padding:1rem;overflow-y:auto}
+.modal.show{display:grid}
+.modal-content{background:var(--surface);border-radius:16px;padding:2rem;width:100%;max-width:700px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);margin:auto}
+.modal-content h3{font-size:1.25rem;margin-bottom:1.5rem;font-weight:800}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-weight:700;font-size:.85rem}
+.form-group input,.form-group select,.form-group textarea{padding:.7rem .9rem;border:1px solid var(--border);border-radius:10px;background:var(--surface);transition:border-color .2s;color:var(--text);width:100%}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,92,246,.15)}
+.form-group textarea{resize:vertical;min-height:80px}
+.form-group .hint{color:var(--muted);font-size:.72rem;font-weight:500}
+.form-actions{display:flex;gap:.75rem;margin-top:1.5rem;justify-content:flex-end}
+
+/* Toast */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(120px);background:var(--success);color:#fff;padding:.9rem 1.75rem;border-radius:12px;font-weight:700;box-shadow:var(--shadow);transition:all .4s;z-index:200;opacity:0;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.error{background:var(--danger)}
+
+/* Empty */
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted)}
+.empty .icon{font-size:3rem;margin-bottom:1rem;opacity:.5}
+
+@media (max-width:900px){
+  .sidebar{position:relative;width:100%;flex-direction:row;padding:.75rem;overflow-x:auto;right:auto;bottom:auto;gap:.5rem;align-items:center}
+  .brand{padding:0 .75rem;border:none;margin:0;flex-shrink:0}
+  .brand span:last-child{display:none}
+  .sidebar nav{flex-direction:row;padding:0;flex:0;gap:.25rem}
+  .sidebar nav a{white-space:nowrap;padding:.5rem .75rem;font-size:.8rem}
+  .user-block{display:none}
+  .logout-btn{margin:0;padding:.5rem .75rem;white-space:nowrap;font-size:.8rem}
+  .app-view{flex-direction:column}
+  .main{margin-right:0;padding:1rem}
+  .form-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginView" class="login-view">
+  <div class="login-card">
+    <h1>ElevaSchool</h1>
+    <p class="sub">لوحة التحكم</p>
+    <form id="loginForm">
+      <input type="text" id="loginUsername" placeholder="اسم المستخدم" required autocomplete="username">
+      <input type="password" id="loginPassword" placeholder="كلمة المرور" required autocomplete="current-password">
+      <button type="submit">دخول</button>
+    </form>
+    <div id="loginError" class="error"></div>
+  </div>
+</div>
+
+<!-- App -->
+<div id="appView" class="app-view" style="display:none">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">E</div><span>ElevaSchool</span></div>
+    <nav>
+      <a data-view="dashboard" class="active">📊 لوحة القيادة</a>
+      <a data-view="newreg">➕ تسجيل طالب</a>
+      <a data-view="rooms">📝 السجلات</a>
+      <a data-view="courses" data-role="admin">📚 الدورات</a>
+      <a data-view="teachers" data-role="admin">👨‍🏫 الأساتذة</a>
+      <a data-view="users" data-role="admin">👥 المستخدمون</a>
+      <a data-view="settings">⚙️ الإعدادات</a>
+    </nav>
+    <div class="user-block">
+      <strong id="sbUserName">—</strong>
+      <span id="sbUserRole" class="role-badge">—</span>
+    </div>
+    <button id="logoutBtn" class="logout-btn">🚪 خروج</button>
+  </aside>
+  <main class="main" id="mainContent"></main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const fmt = n => Number(n||0).toLocaleString('fr-DZ');
+let ME = null;
+let COURSES_CACHE = [];
+let TEACHERS_CACHE = [];
+
+const GRADES = {
+  'الابتدائي':['السنة الأولى','السنة الثانية','السنة الثالثة','السنة الرابعة','السنة الخامسة'],
+  'المتوسط':['السنة الأولى','السنة الثانية','السنة الثالثة','السنة الرابعة'],
+  'الثانوي':['السنة الأولى','السنة الثانية','السنة الثالثة']
+};
+
+function toast(msg, type='success'){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type==='error' ? ' error' : '');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+async function api(path, opts={}){
+  const res = await fetch(path, {...opts, headers:{'Content-Type':'application/json', ...(opts.headers||{})}});
+  if(res.status === 401){ showLogin(); throw new Error('unauthorized'); }
+  if(res.status === 403){ const err = await res.json(); toast(err.error || 'غير مصرح','error'); throw new Error('forbidden'); }
+  return res;
+}
+
+/* ═══════ Auth ═══════ */
+function showLogin(){ $('#loginView').style.display='grid'; $('#appView').style.display='none'; }
+function showApp(){
+  $('#loginView').style.display='none';
+  $('#appView').style.display='flex';
+  $('#sbUserName').textContent = ME.display_name || ME.username;
+  $('#sbUserRole').textContent = ME.role === 'admin' ? '👑 مدير' : '👤 موظف';
+  // إخفاء الروابط حسب الدور
+  $$('.sidebar nav a[data-role]').forEach(a => {
+    a.style.display = (a.dataset.role === ME.role) ? '' : 'none';
+  });
+}
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#loginError').textContent = '';
+  try{
+    const res = await fetch('/api/admin/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ username: $('#loginUsername').value.trim(), password: $('#loginPassword').value })
+    });
+    const data = await res.json();
+    if(res.ok){
+      ME = data;
+      showApp();
+      renderView('dashboard');
+      toast('مرحباً ' + (data.display_name || data.username));
+    } else {
+      $('#loginError').textContent = data.error || 'خطأ في الدخول';
+    }
+  }catch{ $('#loginError').textContent = 'تعذر الاتصال بالخادم'; }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/admin/logout', { method:'POST' });
+  showLogin();
+});
+
+/* ═══════ Navigation ═══════ */
+$$('.sidebar nav a').forEach(a => {
+  a.addEventListener('click', () => {
+    $$('.sidebar nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    renderView(a.dataset.view);
+  });
+});
+
+function renderView(view){
+  const main = $('#mainContent');
+  if(view==='dashboard') return renderDashboard(main);
+  if(view==='newreg') return renderNewReg(main);
+  if(view==='rooms') return renderRegistrations(main);
+  if(view==='courses') return renderCourses(main);
+  if(view==='teachers') return renderTeachers(main);
+  if(view==='users') return renderUsers(main);
+  if(view==='settings') return renderSettings(main);
+}
+
+/* ═══════ Dashboard ═══════ */
+async function renderDashboard(main){
+  main.innerHTML = '<div class="empty">جاري التحميل...</div>';
+  const stats = await (await api('/api/admin/stats')).json();
+  const roleBadge = ME.role === 'admin' ? 'كل التسجيلات' : 'تسجيلاتك فقط';
+  main.innerHTML = `
+    <div class="topbar"><h2>📊 لوحة القيادة</h2><div class="user">${roleBadge}</div></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">إجمالي التسجيلات</div><div class="value">${fmt(stats.totalRegs)}</div></div>
+      <div class="stat-card"><div class="label">جديد</div><div class="value orange">${fmt(stats.pending)}</div></div>
+      <div class="stat-card"><div class="label">مؤكد</div><div class="value green">${fmt(stats.confirmed)}</div></div>
+      <div class="stat-card"><div class="label">طلاب مميزون</div><div class="value">${fmt(stats.students)}</div></div>
+      <div class="stat-card"><div class="label">إجمالي الرسوم</div><div class="value">${fmt(stats.revenue)} دج</div></div>
+      <div class="stat-card"><div class="label">نصيب الأساتذة</div><div class="value orange">${fmt(stats.teacherShare)} دج</div></div>
+      <div class="stat-card"><div class="label">صافي المدرسة</div><div class="value green">${fmt(stats.netRevenue)} دج</div></div>
+      <div class="stat-card"><div class="label">دورات نشطة</div><div class="value">${fmt(stats.coursesCount)}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>📚 حسب الدورة</h3></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الدورة</th><th>عدد الطلاب</th><th>الرسوم</th><th>نصيب الأستاذ</th><th>صافي المدرسة</th></tr></thead>
+        <tbody>${stats.perCourse.length ? stats.perCourse.map(c=>`<tr>
+          <td><strong>${c.title}</strong></td>
+          <td>${fmt(c.count)}</td>
+          <td>${fmt(c.revenue)} دج</td>
+          <td>${fmt(c.teacherShare)} دج</td>
+          <td><strong>${fmt(c.revenue-c.teacherShare)} دج</strong></td>
+        </tr>`).join('') : '<tr><td colspan="5"><div class="empty">لا توجد بيانات</div></td></tr>'}</tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>👨‍🏫 حسب الأستاذ</h3></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>الأستاذ</th><th>عدد الطلاب</th><th>الرسوم</th><th>نصيبه</th></tr></thead>
+        <tbody>${stats.perTeacher.length ? stats.perTeacher.map(t=>`<tr>
+          <td><strong>${t.name}</strong></td>
+          <td>${fmt(t.count)}</td>
+          <td>${fmt(t.revenue)} دج</td>
+          <td><strong style="color:var(--accent)">${fmt(t.teacherShare)} دج</strong></td>
+        </tr>`).join('') : '<tr><td colspan="4"><div class="empty">لا توجد بيانات</div></td></tr>'}</tbody>
+      </table></div>
+    </div>`;
+}
+
+/* ═══════ Cache helpers ═══════ */
+async function loadCaches(){
+  try{
+    COURSES_CACHE = await (await api('/api/admin/courses')).json();
+    TEACHERS_CACHE = await (await api('/api/admin/teachers')).json();
+  }catch{}
+}
+
+/* ═══════ New Registration ═══════ */
+async function renderNewReg(main){
+  main.innerHTML = '<div class="empty">جاري التحميل...</div>';
+  await loadCaches();
+  main.innerHTML = `
+    <div class="topbar"><h2>➕ تسجيل طالب جديد</h2></div>
+    <div class="card" style="max-width:900px">
+      <div style="padding:1.5rem">
+        <form id="newRegForm">
+          <div class="form-grid">
+            <div class="form-group full"><label>الاسم الكامل *</label><input type="text" id="rnf_name" required></div>
+            <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="rnf_phone" required placeholder="0X XX XX XX XX"></div>
+            <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="rnf_email"></div>
+            <div class="form-group"><label>الطور الدراسي *</label>
+              <select id="rnf_level" required>
+                <option value="">اختر الطور</option>
+                <option value="الابتدائي">الابتدائي</option>
+                <option value="المتوسط">المتوسط</option>
+                <option value="الثانوي">الثانوي</option>
+              </select>
+            </div>
+            <div class="form-group"><label>السنة الدراسية *</label><select id="rnf_grade" required><option value="">اختر السنة</option></select></div>
+            <div class="form-group full"><label>الدورة *</label><select id="rnf_course" required><option value="">اختر الدورة</option></select></div>
+            <div class="form-group"><label>الأستاذ المسؤول</label><select id="rnf_teacher"><option value="">— بدون أستاذ —</option></select></div>
+            <div class="form-group"><label>الحالة</label>
+              <select id="rnf_status">
+                <option value="جديد">جديد</option>
+                <option value="مؤكد">مؤكد</option>
+                <option value="ملغى">ملغى</option>
+              </select>
+            </div>
+            <div class="form-group"><label>رسوم التسجيل (دج)</label><input type="number" id="rnf_price" min="0" step="500" value="0"><span class="hint">يُملأ تلقائياً من الدورة — يمكنك تعديله</span></div>
+            <div class="form-group"><label>نسبة الأستاذ (%)</label><input type="number" id="rnf_percent" min="0" max="100" value="0"><span class="hint">حصة الأستاذ من هذا الطالب</span></div>
+            <div class="form-group full"><label>ملاحظات</label><textarea id="rnf_notes"></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button type="reset" class="btn btn-outline">مسح</button>
+            <button type="submit" class="btn btn-primary">💾 حفظ التسجيل</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  // Fill selects
+  const lvlSel = $('#rnf_level');
+  const gradeSel = $('#rnf_grade');
+  const courseSel = $('#rnf_course');
+  const teacherSel = $('#rnf_teacher');
+  COURSES_CACHE.filter(c=>c.active).forEach(c=>{
+    const o = document.createElement('option');
+    o.value = c.id; o.textContent = `${c.icon||''} ${c.title} (${c.level==='الكل'?'كل الأطوار':c.level})`;
+    o.dataset.price = c.price || 0;
+    o.dataset.pct = c.teacher_percent || 0;
+    o.dataset.teacher = c.teacher_id || '';
+    o.dataset.level = c.level;
+    courseSel.appendChild(o);
+  });
+  TEACHERS_CACHE.forEach(t=>{
+    const o = document.createElement('option');
+    o.value = t.id; o.textContent = t.name + (t.subject?' - '+t.subject:'');
+    teacherSel.appendChild(o);
+  });
+
+  lvlSel.addEventListener('change', ()=>{
+    gradeSel.innerHTML = '<option value="">اختر السنة</option>';
+    const arr = GRADES[lvlSel.value] || [];
+    arr.forEach(g=>{ const o=document.createElement('option'); o.value=g; o.textContent=g; gradeSel.appendChild(o); });
+  });
+
+  courseSel.addEventListener('change', ()=>{
+    const opt = courseSel.selectedOptions[0];
+    if(!opt || !opt.value) return;
+    $('#rnf_price').value = opt.dataset.price || 0;
+    $('#rnf_percent').value = opt.dataset.pct || 0;
+    if(opt.dataset.teacher) teacherSel.value = opt.dataset.teacher;
+    // auto-set level
+    if(opt.dataset.level && opt.dataset.level !== 'الكل'){
+      lvlSel.value = opt.dataset.level;
+      lvlSel.dispatchEvent(new Event('change'));
+    }
+  });
+
+  $('#newRegForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const payload = {
+      fullName: $('#rnf_name').value.trim(),
+      phone: $('#rnf_phone').value.trim(),
+      email: $('#rnf_email').value.trim(),
+      level: $('#rnf_level').value,
+      grade: $('#rnf_grade').value,
+      course_id: Number($('#rnf_course').value),
+      teacher_id: $('#rnf_teacher').value ? Number($('#rnf_teacher').value) : null,
+      price: Number($('#rnf_price').value) || 0,
+      teacher_percent: Number($('#rnf_percent').value) || 0,
+      notes: $('#rnf_notes').value.trim(),
+      status: $('#rnf_status').value
+    };
+    if(!payload.fullName || !payload.phone || !payload.level || !payload.grade || !payload.course_id){
+      toast('الرجاء ملء جميع الحقول المطلوبة','error'); return;
+    }
+    if(!/^0[5-7][0-9]{8}$/.test(payload.phone)){
+      toast('رقم الهاتف غير صحيح','error'); return;
+    }
+    const res = await api('/api/admin/registrations', { method:'POST', body: JSON.stringify(payload) });
+    if(res.ok){ toast('✅ تم تسجيل الطالب بنجاح'); $('#newRegForm').reset(); gradeSel.innerHTML='<option value="">اختر السنة</option>'; }
+    else { const err = await res.json(); toast(err.error || 'فشل','error'); }
+  });
+}
+
+/* ═══════ Registrations List ═══════ */
+async function renderRegistrations(main){
+  main.innerHTML = '<div class="empty">جاري التحميل...</div>';
+  await loadCaches();
+  const regs = await (await api('/api/admin/registrations')).json();
+  const isAdmin = ME.role === 'admin';
+
+  main.innerHTML = `
+    <div class="topbar">
+      <h2>📝 السجلات ${isAdmin ? '' : '<span style="font-size:.85rem;color:var(--muted)">(تسجيلاتك فقط)</span>'}</h2>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <select id="filterStatus" class="btn btn-outline" style="padding:.5rem .9rem">
+          <option value="">كل الحالات</option>
+          <option value="جديد">جديد</option>
+          <option value="مؤكد">مؤكد</option>
+          <option value="ملغى">ملغى</option>
+        </select>
+        <button class="btn btn-info" onclick="window.location.href='/api/admin/registrations/export'">📥 تصدير CSV</button>
+      </div>
+    </div>
+    <div class="card"><div class="table-wrap">
+      <table id="regsTable">
+        <thead><tr>
+          <th>#</th><th>الطالب</th><th>الهاتف</th><th>الطور/السنة</th><th>الدورة</th>
+          <th>الأستاذ</th><th>الرسوم</th><th>نصيب الأستاذ</th><th>الحالة</th>
+          ${isAdmin?'<th>سجّله</th>':''}<th>إجراءات</th>
+        </tr></thead>
+        <tbody>
+        ${regs.length ? regs.map(r=>{
+          const ts = (r.price||0)*(r.teacher_percent||0)/100;
+          const tn = TEACHERS_CACHE.find(t=>t.id===r.teacher_id);
+          return `<tr data-status="${r.status}">
+            <td>${r.id}</td>
+            <td><strong>${r.full_name}</strong></td>
+            <td>${r.phone}</td>
+            <td>${r.level} / ${r.grade}</td>
+            <td>${r.course_title||'—'}</td>
+            <td>${tn?tn.name:'—'}</td>
+            <td>${fmt(r.price)} دج</td>
+            <td><strong style="color:var(--accent)">${fmt(ts)} دج</strong><br><span style="font-size:.7rem;color:var(--muted)">${r.teacher_percent||0}%</span></td>
+            <td><span class="badge ${r.status==='جديد'?'badge-new':r.status==='مؤكد'?'badge-confirmed':'badge-cancelled'}">${r.status}</span></td>
+            ${isAdmin?`<td style="font-size:.8rem;color:var(--muted)">${r.created_by_name||'—'}</td>`:''}
+            <td><div class="actions">
+              <button class="btn btn-outline btn-sm" onclick='editReg(${JSON.stringify(r).replace(/'/g,"&#39;")})'>✏️</button>
+              ${r.status!=='مؤكد'?`<button class="btn btn-success btn-sm" onclick="quickStatus(${r.id},'مؤكد')">✓</button>`:''}
+              ${isAdmin?`<button class="btn btn-danger btn-sm" onclick="delReg(${r.id})">🗑️</button>`:''}
+            </div></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="${isAdmin?11:10}"><div class="empty"><div class="icon">📭</div>لا توجد تسجيلات — ابدأ بتسجيل طالب جديد</div></td></tr>`}
+        </tbody>
+      </table>
+    </div></div>
+
+    <div class="modal" id="editRegModal">
+      <div class="modal-content">
+        <h3>تعديل التسجيل</h3>
+        <form id="editRegForm">
+          <input type="hidden" id="er_id">
+          <div class="form-grid">
+            <div class="form-group full"><label>الاسم الكامل *</label><input type="text" id="er_name" required></div>
+            <div class="form-group"><label>الهاتف *</label><input type="tel" id="er_phone" required></div>
+            <div class="form-group"><label>البريد</label><input type="email" id="er_email"></div>
+            <div class="form-group"><label>الطور *</label>
+              <select id="er_level" required>
+                <option value="الابتدائي">الابتدائي</option>
+                <option value="المتوسط">المتوسط</option>
+                <option value="الثانوي">الثانوي</option>
+              </select></div>
+            <div class="form-group"><label>السنة *</label><select id="er_grade" required></select></div>
+            <div class="form-group full"><label>الدورة *</label><select id="er_course" required></select></div>
+            <div class="form-group"><label>الأستاذ</label><select id="er_teacher"><option value="">— بدون —</option></select></div>
+            <div class="form-group"><label>الحالة</label>
+              <select id="er_status"><option>جديد</option><option>مؤكد</option><option>ملغى</option></select></div>
+            <div class="form-group"><label>الرسوم (دج)</label><input type="number" id="er_price" min="0" step="500"></div>
+            <div class="form-group"><label>نسبة الأستاذ (%)</label><input type="number" id="er_percent" min="0" max="100"></div>
+            <div class="form-group full"><label>ملاحظات</label><textarea id="er_notes"></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="closeEditReg()">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  $('#filterStatus').addEventListener('change', e=>{
+    const v = e.target.value;
+    $$('#regsTable tbody tr').forEach(tr => tr.style.display = (!v || tr.dataset.status === v) ? '' : 'none');
+  });
+
+  $('#editRegForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const id = $('#er_id').value;
+    const payload = {
+      fullName: $('#er_name').value.trim(),
+      phone: $('#er_phone').value.trim(),
+      email: $('#er_email').value.trim(),
+      level: $('#er_level').value,
+      grade: $('#er_grade').value,
+      course_id: Number($('#er_course').value),
+      teacher_id: $('#er_teacher').value ? Number($('#er_teacher').value) : null,
+      price: Number($('#er_price').value) || 0,
+      teacher_percent: Number($('#er_percent').value) || 0,
+      notes: $('#er_notes').value.trim(),
+      status: $('#er_status').value
+    };
+    const res = await api('/api/admin/registrations/'+id, { method:'PUT', body: JSON.stringify(payload) });
+    if(res.ok){ toast('تم التحديث'); closeEditReg(); renderRegistrations(main); }
+    else { const err = await res.json(); toast(err.error||'فشل','error'); }
+  });
+}
+
+function editReg(r){
+  const modal = $('#editRegModal');
+  $('#er_id').value = r.id;
+  $('#er_name').value = r.full_name;
+  $('#er_phone').value = r.phone;
+  $('#er_email').value = r.email||'';
+  $('#er_level').value = r.level;
+  const gradeSel = $('#er_grade');
+  gradeSel.innerHTML = '';
+  (GRADES[r.level]||[]).forEach(g=>{ const o=document.createElement('option'); o.value=g; o.textContent=g; gradeSel.appendChild(o); });
+  gradeSel.value = r.grade;
+  const cSel = $('#er_course');
+  cSel.innerHTML = '';
+  COURSES_CACHE.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.title; cSel.appendChild(o); });
+  cSel.value = r.course_id;
+  const tSel = $('#er_teacher');
+  tSel.innerHTML = '<option value="">— بدون —</option>';
+  TEACHERS_CACHE.forEach(t=>{ const o=document.createElement('option'); o.value=t.id; o.textContent=t.name; tSel.appendChild(o); });
+  tSel.value = r.teacher_id || '';
+  $('#er_status').value = r.status;
+  $('#er_price').value = r.price || 0;
+  $('#er_percent').value = r.teacher_percent || 0;
+  $('#er_notes').value = r.notes || '';
+  modal.classList.add('show');
+}
+function closeEditReg(){ $('#editRegModal').classList.remove('show'); }
+
+async function quickStatus(id, status){
+  await api('/api/admin/registrations/'+id, { method:'PUT', body: JSON.stringify({ status }) });
+  toast('تم التحديث'); renderRegistrations($('#mainContent'));
+}
+async function delReg(id){
+  if(!confirm('حذف هذا التسجيل نهائياً؟')) return;
+  await api('/api/admin/registrations/'+id, { method:'DELETE' });
+  toast('تم الحذف'); renderRegistrations($('#mainContent'));
+}
+
+/* ═══════ Courses (Admin) ═══════ */
+async function renderCourses(main){
+  main.innerHTML = '<div class="empty">جاري التحميل...</div>';
+  await loadCaches();
+  main.innerHTML = `
+    <div class="topbar">
+      <h2>📚 الدورات</h2>
+      <button class="btn btn-primary" onclick="openCourseModal()">➕ إضافة دورة</button>
+    </div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>أيقونة</th><th>الدورة</th><th>الطور</th><th>السعر</th><th>نسبة الأستاذ</th><th>الأستاذ</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${COURSES_CACHE.length ? COURSES_CACHE.map(c=>{
+          const t = TEACHERS_CACHE.find(x=>x.id===c.teacher_id);
+          return `<tr>
+            <td style="font-size:1.5rem">${c.icon||'📚'}</td>
+            <td><strong>${c.title}</strong></td>
+            <td>${c.level}</td>
+            <td>${c.price?fmt(c.price)+' دج':'—'}</td>
+            <td>${c.teacher_percent}%</td>
+            <td>${t?t.name:'—'}</td>
+            <td>${c.active?'<span class="badge badge-confirmed">نشطة</span>':'<span class="badge badge-cancelled">موقوفة</span>'}</td>
+            <td><div class="actions">
+              <button class="btn btn-outline btn-sm" onclick='editCourse(${JSON.stringify(c).replace(/'/g,"&#39;")})'>تعديل</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCourse(${c.id})">حذف</button>
+            </div></td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="8"><div class="empty">لا توجد دورات</div></td></tr>'}
+      </tbody>
+    </table></div></div>
+
+    <div class="modal" id="courseModal">
+      <div class="modal-content">
+        <h3 id="courseModalTitle">إضافة دورة</h3>
+        <form id="courseForm">
+          <input type="hidden" id="c_id">
+          <div class="form-grid">
+            <div class="form-group full"><label>عنوان الدورة *</label><input type="text" id="c_title" required></div>
+            <div class="form-group full"><label>الوصف</label><textarea id="c_desc"></textarea></div>
+            <div class="form-group"><label>الطور *</label>
+              <select id="c_level" required>
+                <option value="الابتدائي">الابتدائي</option>
+                <option value="المتوسط">المتوسط</option>
+                <option value="الثانوي">الثانوي</option>
+                <option value="الكل">كل الأطوار</option>
+              </select></div>
+            <div class="form-group"><label>الأيقونة</label><input type="text" id="c_icon" maxlength="4" placeholder="📚"></div>
+            <div class="form-group"><label>السعر (دج)</label><input type="number" id="c_price" min="0" step="500" value="0"></div>
+            <div class="form-group"><label>نسبة الأستاذ (%)</label><input type="number" id="c_pct" min="0" max="100" value="0"></div>
+            <div class="form-group"><label>الأستاذ</label><select id="c_teacher"><option value="">— بدون —</option></select></div>
+            <div class="form-group"><label>الحالة</label>
+              <select id="c_active"><option value="1">نشطة</option><option value="0">موقوفة</option></select></div>
+            <div class="form-group full"><label>الوسوم (مفصولة بفاصلة)</label><input type="text" id="c_tags"></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="closeCourseModal()">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  const tSel = $('#c_teacher');
+  TEACHERS_CACHE.forEach(t=>{ const o=document.createElement('option'); o.value=t.id; o.textContent=t.name+(t.subject?' - '+t.subject:''); tSel.appendChild(o); });
+
+  $('#courseForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const id = $('#c_id').value;
+    const payload = {
+      title: $('#c_title').value.trim(),
+      description: $('#c_desc').value.trim(),
+      level: $('#c_level').value,
+      icon: $('#c_icon').value.trim()||'📚',
+      price: Number($('#c_price').value)||0,
+      teacher_percent: Number($('#c_pct').value)||0,
+      teacher_id: $('#c_teacher').value ? Number($('#c_teacher').value) : null,
+      tags: $('#c_tags').value.trim(),
+      active: $('#c_active').value === '1'
+    };
+    const res = await api(id ? '/api/admin/courses/'+id : '/api/admin/courses', {
+      method: id ? 'PUT' : 'POST', body: JSON.stringify(payload)
+    });
+    if(res.ok){ toast('تم الحفظ'); closeCourseModal(); renderCourses(main); }
+    else { const err = await res.json(); toast(err.error||'فشل','error'); }
+  });
+}
+function openCourseModal(c){
+  $('#courseModalTitle').textContent = c ? 'تعديل الدورة' : 'إضافة دورة';
+  $('#c_id').value = c?c.id:'';
+  $('#c_title').value = c?c.title:'';
+  $('#c_desc').value = c?(c.description||''):'';
+  $('#c_level').value = c?c.level:'الابتدائي';
+  $('#c_icon').value = c?(c.icon||'📚'):'📚';
+  $('#c_price').value = c?(c.price||0):0;
+  $('#c_pct').value = c?(c.teacher_percent||0):0;
+  $('#c_teacher').value = c&&c.teacher_id?c.teacher_id:'';
+  $('#c_active').value = c&&c.active ? '1' : '0';
+  $('#c_tags').value = c?(c.tags||[]).join(','):'';
+  $('#courseModal').classList.add('show');
+}
+function closeCourseModal(){ $('#courseModal').classList.remove('show'); }
+function editCourse(c){ openCourseModal(c); }
+async function deleteCourse(id){
+  if(!confirm('حذف هذه الدورة؟')) return;
+  await api('/api/admin/courses/'+id,{method:'DELETE'});
+  toast('تم الحذف'); renderCourses($('#mainContent'));
+}
+
+/* ═══════ Teachers (Admin) ═══════ */
+async function renderTeachers(main){
+  main.innerHTML = '<div class="empty">جاري التحميل...</div>';
+  await loadCaches();
+  main.innerHTML = `
+    <div class="topbar"><h2>👨‍🏫 الأساتذة</h2>
+      <button class="btn btn-primary" onclick="openTeacherModal()">➕ إضافة أستاذ</button></div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>الاسم</th><th>الهاتف</th><th>البريد</th><th>المادة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${TEACHERS_CACHE.length ? TEACHERS_CACHE.map(t=>`<tr>
+          <td><strong>${t.name}</strong></td><td>${t.phone||'—'}</td><td>${t.email||'—'}</td><td>${t.subject||'—'}</td>
+          <td><div class="actions">
+            <button class="btn btn-outline btn-sm" onclick='editTeacher(${JSON.stringify(t).replace(/'/g,"&#39;")})'>تعديل</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">حذف</button>
+          </div></td>
+        </tr>`).join('') : '<tr><td colspan="5"><div class="empty">لا يوجد أساتذة</div></td></tr>'}
+      </tbody>
+    </table></div></div>
+
+    <div class="modal" id="teacherModal">
+      <div class="modal-content">
+        <h3 id="teacherModalTitle">إضافة أستاذ</h3>
+        <form id="teacherForm">
+          <input type="hidden" id="t_id">
+          <div class="form-grid">
+            <div class="form-group full"><label>الاسم الكامل *</label><input type="text" id="t_name" required></div>
+            <div class="form-group"><label>الهاتف</label><input type="tel" id="t_phone"></div>
+            <div class="form-group"><label>البريد</label><input type="email" id="t_email"></div>
+            <div class="form-group full"><label>المادة</label><input type="text" id="t_subject" placeholder="مثال: رياضيات"></div>
+            <div class="form-group full"><label>ملاحظات</label><textarea id="t_notes"></textarea></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="closeTeacherModal()">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  $('#teacherForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const id = $('#t_id').value;
+    const payload = {
+      name: $('#t_name').value.trim(),
+      phone: $('#t_phone').value.trim(),
+      email: $('#t_email').value.trim(),
+      subject: $('#t_subject').value.trim(),
+      notes: $('#t_notes').value.trim()
+    };
+    const res = await api(id?'/api/admin/teachers/'+id:'/api/admin/teachers', {method:id?'PUT':'POST', body:JSON.stringify(payload)});
+    if(res.ok){ toast('تم الحفظ'); closeTeacherModal(); renderTeachers(main); }
+    else { const err=await res.json(); toast(err.error||'فشل','error'); }
+  });
+}
+function openTeacherModal(t){
+  $('#teacherModalTitle').textContent = t?'تعديل الأستاذ':'إضافة أستاذ';
+  $('#t_id').value = t?t.id:'';
+  $('#t_name').value = t?t.name:'';
+  $('#t_phone').value = t?(t.phone||''):'';
+  $('#t_email').value = t?(t.email||''):'';
+  $('#t_subject').value = t?(t.subject||''):'';
+  $('#t_notes').value = t?(t.notes||''):'';
+  $('#teacherModal').classList.add('show');
+}
+function closeTeacherModal(){ $('#teacherModal').classList.remove('show'); }
+function editTeacher(t){ openTeacherModal(t); }
+async function deleteTeacher(id){
+  if(!confirm('حذف هذا الأستاذ؟')) return;
+  await api('/api/admin/teachers/'+id,{method:'DELETE'});
+  toast('تم الحذف'); renderTeachers($('#mainContent'));
+}
+
+/* ═══════ Users (Admin only) ═══════ */
+async function renderUsers(main){
+  main.innerHTML = '<div class="empty">جاري التحميل...</div>';
+  const users = await (await api('/api/admin/users')).json();
+  main.innerHTML = `
+    <div class="topbar"><h2>👥 المستخدمون</h2>
+      <button class="btn btn-primary" onclick="openUserModal()">➕ إضافة مستخدم</button></div>
+    <div class="card"><div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>الاسم</th><th>اسم المستخدم</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>
+        ${users.map(u=>`<tr>
+          <td>${u.id}</td>
+          <td><strong>${u.display_name||u.username}</strong></td>
+          <td>${u.username}</td>
+          <td>${u.role==='admin'?'<span class="badge badge-admin">👑 مدير</span>':'<span class="badge badge-employee">👤 موظف</span>'}</td>
+          <td>${u.active?'<span class="badge badge-active">مُفعّل</span>':'<span class="badge badge-inactive">معطّل</span>'}</td>
+          <td><div class="actions">
+            <button class="btn btn-outline btn-sm" onclick='editUser(${JSON.stringify(u).replace(/'/g,"&#39;")})'>تعديل</button>
+            ${u.id !== ME.id?`<button class="btn btn-danger btn-sm" onclick="delUser(${u.id})">حذف</button>`:'<span style="font-size:.75rem;color:var(--muted);padding:.4rem">أنت</span>'}
+          </div></td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div></div>
+
+    <div class="modal" id="userModal">
+      <div class="modal-content">
+        <h3 id="userModalTitle">إضافة مستخدم</h3>
+        <form id="userForm">
+          <input type="hidden" id="u_id">
+          <div class="form-grid">
+            <div class="form-group full"><label>الاسم الكامل (يظهر في السجلات) *</label><input type="text" id="u_display" required></div>
+            <div class="form-group"><label>اسم المستخدم *</label><input type="text" id="u_username" required autocomplete="off"></div>
+            <div class="form-group"><label>كلمة المرور <span id="pwdHint" style="font-weight:500;color:var(--muted)">(6 أحرف على الأقل) *</span></label>
+              <input type="password" id="u_password" autocomplete="new-password"></div>
+            <div class="form-group"><label>الدور *</label>
+              <select id="u_role" required>
+                <option value="employee">👤 موظف (تسجيل الطلاب فقط)</option>
+                <option value="admin">👑 مدير (صلاحيات كاملة)</option>
+              </select></div>
+            <div class="form-group"><label>الحالة</label>
+              <select id="u_active"><option value="1">مُفعّل</option><option value="0">معطّل</option></select></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-outline" onclick="closeUserModal()">إلغاء</button>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+          </div>
+        </form>
+      </div>
+    </div>`;
+
+  $('#userForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    const id = $('#u_id').value;
+    const payload = {
+      username: $('#u_username').value.trim(),
+      password: $('#u_password').value,
+      display_name: $('#u_display').value.trim(),
+      role: $('#u_role').value,
+      active: $('#u_active').value === '1'
+    };
+    if(!id && (!payload.password || payload.password.length<6)){ toast('كلمة المرور 6 أحرف على الأقل','error'); return; }
+    if(id && payload.password && payload.password.length<6){ toast('كلمة المرور 6 أحرف على الأقل','error'); return; }
+    if(id && !payload.password) delete payload.password;
+    const res = await api(id?'/api/admin/users/'+id:'/api/admin/users', {method:id?'PUT':'POST', body:JSON.stringify(payload)});
+    if(res.ok){ toast('تم الحفظ'); closeUserModal(); renderUsers(main); }
+    else { const err = await res.json(); toast(err.error||'فشل','error'); }
+  });
+}
+function openUserModal(u){
+  $('#userModalTitle').textContent = u?'تعديل مستخدم':'إضافة مستخدم';
+  $('#u_id').value = u?u.id:'';
+  $('#u_username').value = u?u.username:'';
+  $('#u_display').value = u?(u.display_name||''):'';
+  $('#u_password').value = '';
+  $('#u_role').value = u?u.role:'employee';
+  $('#u_active').value = u&&u.active ? '1' : '0';
+  $('#pwdHint').textContent = u ? '(اتركها فارغة لعدم التغيير)' : '(6 أحرف على الأقل) *';
+  $('#userModal').classList.add('show');
+}
+function closeUserModal(){ $('#userModal').classList.remove('show'); }
+function editUser(u){ openUserModal(u); }
+async function delUser(id){
+  if(!confirm('حذف هذا المستخدم؟')) return;
+  await api('/api/admin/users/'+id,{method:'DELETE'});
+  toast('تم الحذف'); renderUsers($('#mainContent'));
+}
+
+/* ═══════ Settings ═══════ */
+function renderSettings(main){
+  main.innerHTML = `
+    <div class="topbar"><h2>⚙️ الإعدادات</h2></div>
+    <div class="card" style="max-width:600px">
+      <div class="card-header"><h3>تغيير كلمة المرور</h3></div>
+      <div style="padding:1.5rem">
+        <form id="pwdForm">
+          <div class="form-group" style="margin-bottom:1rem"><label>كلمة المرور الحالية</label><input type="password" id="oldPwd" required></div>
+          <div class="form-group" style="margin-bottom:1rem"><label>كلمة المرور الجديدة (6+)</label><input type="password" id="newPwd" required minlength="6"></div>
+          <div class="form-group" style="margin-bottom:1.5rem"><label>تأكيد كلمة المرور</label><input type="password" id="confirmPwd" required minlength="6"></div>
+          <button type="submit" class="btn btn-primary">تحديث</button>
+        </form>
+      </div>
+    </div>
+    <div class="card" style="max-width:600px">
+      <div class="card-header"><h3>معلومات حسابك</h3></div>
+      <div style="padding:1.5rem;line-height:2">
+        <div>👤 <strong>${ME.display_name||ME.username}</strong></div>
+        <div>🔑 اسم المستخدم: <code>${ME.username}</code></div>
+        <div>${ME.role==='admin'?'👑 <strong>مدير</strong> — صلاحيات كاملة':'👤 <strong>موظف</strong> — تسجيل الطلاب'}</div>
+      </div>
+    </div>`;
+  $('#pwdForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    if($('#newPwd').value !== $('#confirmPwd').value){ toast('كلمتا المرور غير متطابقتين','error'); return; }
+    const res = await api('/api/admin/change-password', {method:'POST', body:JSON.stringify({
+      currentPassword: $('#oldPwd').value, newPassword: $('#newPwd').value
+    })});
+    if(res.ok){ toast('تم التحديث'); $('#pwdForm').reset(); }
+    else { const err=await res.json(); toast(err.error||'فشل','error'); }
+  });
+}
+
+/* ═══════ Init ═══════ */
+(async ()=>{
+  try{
+    const res = await fetch('/api/admin/me');
+    if(res.ok){
+      ME = await res.json();
+      showApp();
+      renderView('dashboard');
+    } else showLogin();
+  }catch{ showLogin(); }
+})();
+</script>
+</body>
+</html>
